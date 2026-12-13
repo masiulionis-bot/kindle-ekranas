@@ -2,6 +2,44 @@ name: Atnaujinti Kindle ekraną
 
 on:
   schedule:
+    - cron: "*/5 * * * *"   # kas 5 min. (GitHub kartais vėluoja)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get install -y fonts-dejavu-core fonts-dejavu-extra
+      - run: pip install pillow
+      - name: Piešti paveikslėlius
+        env:
+          CITY: Ringaudai
+          LAT: "54.885"
+          LON: "23.80"
+        run: python generate.py site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
+name: Atnaujinti Kindle ekraną
+
+on:
+  schedule:
     - cron: "*/15 * * * *"   # kas 15 min. (GitHub kartais vėluoja kelias minutes)
   workflow_dispatch:          # galima paleisti ir rankiniu būdu
 
