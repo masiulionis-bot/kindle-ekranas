@@ -5,110 +5,116 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>Laikrodis</title>
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; }
-  html,body { width:100%; height:100%; background:#000; overflow:hidden;
-    font-family: Helvetica, Arial, sans-serif; -webkit-user-select:none; }
-  #wrap { position:absolute; top:0; left:0; right:0; bottom:0;
-    display:flex; flex-direction:column; align-items:center; justify-content:center; }
-  #clock { display:flex; align-items:center; }
-  .colon { color:#fff; font-weight:700; margin:0 2.5vw; line-height:1;
-    font-size:30vw; }
-  /* a flip card */
-  .card { position:relative; width:22vw; height:34vw; margin:0 1vw;
-    -webkit-perspective: 400px; perspective: 400px; }
-  .half { position:absolute; left:0; width:100%; height:50%; overflow:hidden;
-    background:#141414; border:2px solid #000; }
-  .top { top:0; border-radius: 10px 10px 0 0; border-bottom:1px solid #000; }
-  .bottom { bottom:0; border-radius: 0 0 10px 10px; }
-  .digit { position:absolute; left:0; width:100%; height:68vw; color:#fff;
-    font-weight:700; font-size:50vw; line-height:68vw; text-align:center; }
-  .top .digit { top:0; }
-  .bottom .digit { bottom:0; }
-  /* the folding leaf that animates */
-  .fold { position:absolute; left:0; top:0; width:100%; height:50%;
-    background:#141414; border:2px solid #000; border-radius:10px 10px 0 0;
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-user-select:none; user-select:none; }
+  html,body { width:100%; height:100%; background:#000; overflow:hidden; }
+  body {
+    font-family: Helvetica, Arial, sans-serif;
+    display:-webkit-box; -webkit-box-orient:vertical; -webkit-box-pack:center; -webkit-box-align:center;
+    display:flex; flex-direction:column; justify-content:center; align-items:center;
+    color:#fff;
+  }
+  #date { font-size:42px; color:#ddd; margin-bottom:28px; text-align:center; font-weight:normal; }
+  #clock { display:-webkit-box; display:flex; -webkit-box-align:center; align-items:center; }
+  .card {
+    position:relative;
+    width:200px; height:280px;
+    margin:0 6px;
+    background:#161616;
+    border-radius:16px;
     overflow:hidden;
-    -webkit-transform-origin: 50% 100%; transform-origin: 50% 100%;
-    -webkit-backface-visibility:hidden; backface-visibility:hidden; z-index:5; }
-  .fold .digit { top:0; }
-  .flipping .fold { -webkit-animation: fall .5s ease-in forwards;
-    animation: fall .5s ease-in forwards; }
+    -webkit-box-shadow: inset 0 0 0 1px #000;
+    box-shadow: inset 0 0 0 1px #000;
+  }
+  /* seam line across the middle */
+  .card .seam {
+    position:absolute; left:0; right:0; top:50%; height:2px;
+    background:#000; z-index:3; margin-top:-1px;
+  }
+  .digit {
+    position:absolute; left:0; right:0; top:0; bottom:0;
+    display:-webkit-box; display:flex;
+    -webkit-box-pack:center; justify-content:center;
+    -webkit-box-align:center; align-items:center;
+    font-size:200px; font-weight:bold; line-height:1; color:#fff;
+    z-index:1;
+  }
+  /* falling leaf: top half of the card that folds down on change */
+  .leaf {
+    position:absolute; left:0; right:0; top:0; height:50%;
+    overflow:hidden; z-index:4;
+    background:#161616;
+    -webkit-transform-origin:50% 100%; transform-origin:50% 100%;
+    -webkit-backface-visibility:hidden; backface-visibility:hidden;
+  }
+  .leaf .digit { top:0; height:280px; }   /* show full glyph, clipped to top half */
+  .leaf.fall {
+    -webkit-animation: fall 0.45s ease-in forwards;
+    animation: fall 0.45s ease-in forwards;
+  }
   @-webkit-keyframes fall {
-    0%   { -webkit-transform: rotateX(0deg);   }
-    100% { -webkit-transform: rotateX(-90deg); }
+    0%   { -webkit-transform: rotateX(0deg);  opacity:1; }
+    100% { -webkit-transform: rotateX(-90deg); opacity:0.15; }
   }
   @keyframes fall {
-    0%   { transform: rotateX(0deg);   }
-    100% { transform: rotateX(-90deg); }
+    0%   { transform: rotateX(0deg);  opacity:1; }
+    100% { transform: rotateX(-90deg); opacity:0.15; }
   }
-  .label { color:#888; font-size:4.5vw; margin-top:3vh; letter-spacing:.3vw; }
-  .date  { color:#bbb; font-size:6vw; margin-bottom:4vh; }
+  .colon { font-size:120px; font-weight:bold; color:#fff; margin:0 4px; }
+  #label { margin-top:30px; font-size:26px; letter-spacing:6px; color:#777; }
 </style>
 </head>
 <body>
-<div id="wrap">
-  <div class="date" id="date"></div>
+  <div id="date">—</div>
   <div id="clock">
-    <div class="card" id="c0"></div>
-    <div class="card" id="c1"></div>
+    <div class="card" id="c0"><div class="digit">0</div><div class="seam"></div><div class="leaf"><div class="digit">0</div></div></div>
+    <div class="card" id="c1"><div class="digit">0</div><div class="seam"></div><div class="leaf"><div class="digit">0</div></div></div>
     <div class="colon">:</div>
-    <div class="card" id="c2"></div>
-    <div class="card" id="c3"></div>
+    <div class="card" id="c2"><div class="digit">0</div><div class="seam"></div><div class="leaf"><div class="digit">0</div></div></div>
+    <div class="card" id="c3"><div class="digit">0</div><div class="seam"></div><div class="leaf"><div class="digit">0</div></div></div>
   </div>
-  <div class="label">KINDLE LAIKRODIS</div>
-</div>
+  <div id="label">KINDLE LAIKRODIS</div>
 
 <script>
-var MONTHS=["sausio","vasario","kovo","balandžio","gegužės","birželio",
-  "liepos","rugpjūčio","rugsėjo","spalio","lapkričio","gruodžio"];
-var WD=["sekmadienis","pirmadienis","antradienis","trečiadienis",
-  "ketvirtadienis","penktadienis","šeštadienis"];
+  var DIENOS = ["sekmadienis","pirmadienis","antradienis","trečiadienis","ketvirtadienis","penktadienis","šeštadienis"];
+  var MEN = ["sausio","vasario","kovo","balandžio","gegužės","birželio","liepos","rugpjūčio","rugsėjo","spalio","lapkričio","gruodžio"];
 
-function cardHTML(d){
-  return '<div class="half top"><div class="digit">'+d+'</div></div>'+
-         '<div class="half bottom"><div class="digit">'+d+'</div></div>';
-}
-var cards=[];
-for(var i=0;i<4;i++){
-  cards[i]=document.getElementById('c'+i);
-  cards[i].innerHTML=cardHTML('0');
-  cards[i].dataset.val='';
-}
-
-function setCard(card,val){
-  if(card.dataset.val===val) return;
-  var old=card.dataset.val;
-  card.dataset.val=val;
-  card.innerHTML=cardHTML(val);
-  if(old!==''){
-    var fold=document.createElement('div');
-    fold.className='fold';
-    fold.innerHTML='<div class="digit">'+old+'</div>';
-    card.appendChild(fold);
-    void card.offsetWidth;
-    card.className='card flipping';
-    setTimeout(function(){
-      card.className='card';
-      if(fold.parentNode) fold.parentNode.removeChild(fold);
-    },560);
+  var cards = [];
+  for (var i=0;i<4;i++){
+    var el = document.getElementById('c'+i);
+    cards.push({ base: el.getElementsByClassName('digit')[0], leaf: el.getElementsByClassName('leaf')[0], leafDigit: el.getElementsByClassName('digit')[1], val: null });
   }
-}
 
-function tick(){
-  var now=new Date();
-  var h=now.getHours(), m=now.getMinutes();
-  var hs=(h<10?'0':'')+h, ms=(m<10?'0':'')+m;
-  setCard(cards[0],hs.charAt(0));
-  setCard(cards[1],hs.charAt(1));
-  setCard(cards[2],ms.charAt(0));
-  setCard(cards[3],ms.charAt(1));
-  document.getElementById('date').textContent=
-    WD[now.getDay()]+', '+now.getDate()+' '+MONTHS[now.getMonth()];
-  var ms_to_next=(60-now.getSeconds())*1000 - now.getMilliseconds()+50;
-  setTimeout(tick, Math.max(1000, ms_to_next));
-}
-tick();
-setInterval(function(){},300000);
+  function setDigit(i, ch){
+    var c = cards[i];
+    if (c.val === ch) return;
+    if (c.val !== null){
+      c.leafDigit.textContent = c.val;
+      c.base.textContent = ch;
+      c.leaf.classList.remove('fall');
+      void c.leaf.offsetWidth;
+      c.leaf.classList.add('fall');
+    } else {
+      c.base.textContent = ch;
+      c.leafDigit.textContent = ch;
+    }
+    c.val = ch;
+  }
+
+  function two(n){ return (n<10?'0':'')+n; }
+
+  function tick(){
+    var d = new Date();
+    var hh = two(d.getHours());
+    var mm = two(d.getMinutes());
+    setDigit(0, hh.charAt(0));
+    setDigit(1, hh.charAt(1));
+    setDigit(2, mm.charAt(0));
+    setDigit(3, mm.charAt(1));
+    document.getElementById('date').textContent = DIENOS[d.getDay()] + ', ' + d.getDate() + ' ' + MEN[d.getMonth()];
+    var ms = (60 - d.getSeconds())*1000 - d.getMilliseconds() + 50;
+    setTimeout(tick, ms);
+  }
+  tick();
 </script>
 </body>
 </html>
