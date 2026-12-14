@@ -5,88 +5,72 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>Laikrodis</title>
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; -webkit-user-select:none; user-select:none; }
-  html,body { width:100%; height:100%; background:#000; overflow:hidden; }
+  * { margin:0; padding:0; }
+  html, body { width:100%; height:100%; background:#ffffff; overflow:hidden; }
   body {
     font-family: Helvetica, Arial, sans-serif;
-    display:-webkit-box; -webkit-box-orient:vertical; -webkit-box-pack:center; -webkit-box-align:center;
-    display:flex; flex-direction:column; justify-content:center; align-items:center;
-    color:#fff; text-align:center;
+    color:#000000;
+    text-align:center;
   }
-  #date { font-size:5vw; color:#ddd; margin-bottom:3vw; font-weight:normal; }
-  #clock { display:-webkit-box; display:flex; -webkit-box-align:center; align-items:center; }
-  .card {
-    position:relative;
-    width:20vw; height:28vw;
-    margin:0 1vw;
-    background:#161616;
-    border-radius:2vw;
-    overflow:hidden;
+  /* viskas viename stulpelyje, centre */
+  #wrap { position:absolute; top:0; left:0; right:0; bottom:0; }
+  #inner { position:absolute; top:50%; left:0; right:0; }
+  #date { font-size:38px; color:#333; margin-bottom:22px; }
+  #clock { display:inline-block; white-space:nowrap; font-size:120px; }
+  .d {
+    display:inline-block;
+    font-weight:bold;
+    color:#000;
+    background:#e6e6e6;
+    border-radius:0.12em;
+    padding:0.04em 0.10em;
+    margin:0 0.03em;
+    line-height:1.05;
   }
-  .card .seam { position:absolute; left:0; right:0; top:50%; height:2px; background:#000; z-index:3; margin-top:-1px; }
-  .digit {
-    position:absolute; left:0; right:0; top:0; bottom:0;
-    display:-webkit-box; display:flex;
-    -webkit-box-pack:center; justify-content:center;
-    -webkit-box-align:center; align-items:center;
-    font-size:20vw; font-weight:bold; line-height:1; color:#fff; z-index:1;
-  }
-  .leaf {
-    position:absolute; left:0; right:0; top:0; height:50%;
-    overflow:hidden; z-index:4; background:#161616;
-    -webkit-transform-origin:50% 100%; transform-origin:50% 100%;
-    -webkit-backface-visibility:hidden; backface-visibility:hidden;
-  }
-  .leaf .digit { top:0; height:28vw; }
-  .leaf.fall { -webkit-animation: fall 0.45s ease-in forwards; animation: fall 0.45s ease-in forwards; }
-  @-webkit-keyframes fall { 0%{ -webkit-transform:rotateX(0deg); opacity:1; } 100%{ -webkit-transform:rotateX(-90deg); opacity:0.15; } }
-  @keyframes fall { 0%{ transform:rotateX(0deg); opacity:1; } 100%{ transform:rotateX(-90deg); opacity:0.15; } }
-  .colon { font-size:11vw; font-weight:bold; color:#fff; margin:0 1vw; }
-  #orai { margin-top:5vw; font-size:5.2vw; color:#fff; }
-  #orai .miestas { color:#999; font-weight:normal; }
-  #vardai { margin-top:3.5vw; font-size:4vw; color:#bbb; padding:0 4vw; }
-  #vardai .et { color:#777; display:block; font-size:3vw; letter-spacing:3px; margin-bottom:0.6vw; }
+  .colon { display:inline-block; font-weight:bold; margin:0 0.04em; }
+  #orai { font-size:40px; margin-top:28px; }
+  #orai .miestas { color:#777; }
+  #vardai { font-size:30px; color:#333; margin-top:16px; padding:0 20px; }
+  #vardai .et { display:block; font-size:20px; color:#888; letter-spacing:3px; margin-bottom:4px; }
 </style>
 </head>
 <body>
+<div id="wrap"><div id="inner">
   <div id="date">—</div>
   <div id="clock">
-    <div class="card" id="c0"><div class="digit">0</div><div class="seam"></div><div class="leaf"><div class="digit">0</div></div></div>
-    <div class="card" id="c1"><div class="digit">0</div><div class="seam"></div><div class="leaf"><div class="digit">0</div></div></div>
-    <div class="colon">:</div>
-    <div class="card" id="c2"><div class="digit">0</div><div class="seam"></div><div class="leaf"><div class="digit">0</div></div></div>
-    <div class="card" id="c3"><div class="digit">0</div><div class="seam"></div><div class="leaf"><div class="digit">0</div></div></div>
+    <span class="d" id="d0">0</span><span class="d" id="d1">0</span><span class="colon">:</span><span class="d" id="d2">0</span><span class="d" id="d3">0</span>
   </div>
   <div id="orai">—</div>
   <div id="vardai"><span class="et">VARDADIENIAI</span><span class="names">—</span></div>
+</div></div>
 
-<!-- orai + vardadieniai duomenys (atnaujinami iš interneto) -->
+<!-- orai + vardadieniai duomenys (atnaujinami is interneto) -->
 <script src="laikrodis_data.js"></script>
 <script>
   var DIENOS = ["sekmadienis","pirmadienis","antradienis","trečiadienis","ketvirtadienis","penktadienis","šeštadienis"];
   var MEN = ["sausio","vasario","kovo","balandžio","gegužės","birželio","liepos","rugpjūčio","rugsėjo","spalio","lapkričio","gruodžio"];
 
-  var cards = [];
-  for (var i=0;i<4;i++){
-    var el = document.getElementById('c'+i);
-    cards.push({ base: el.getElementsByClassName('digit')[0], leaf: el.getElementsByClassName('leaf')[0], leafDigit: el.getElementsByClassName('digit')[1], val: null });
-  }
-  function setDigit(i, ch){
-    var c = cards[i];
-    if (c.val === ch) return;
-    if (c.val !== null){
-      c.leafDigit.textContent = c.val;
-      c.base.textContent = ch;
-      c.leaf.classList.remove('fall');
-      void c.leaf.offsetWidth;
-      c.leaf.classList.add('fall');
-    } else {
-      c.base.textContent = ch;
-      c.leafDigit.textContent = ch;
-    }
-    c.val = ch;
-  }
   function two(n){ return (n<10?'0':'')+n; }
+
+  function setTxt(id, t){ var e=document.getElementById(id); if(e.firstChild){e.firstChild.nodeValue=t;} else {e.textContent=t;} }
+
+  function fitClock(){
+    var clock = document.getElementById('clock');
+    var vw = window.innerWidth || document.documentElement.clientWidth || 600;
+    var vh = window.innerHeight || document.documentElement.clientHeight || 800;
+    // pradedam nuo didelio dydzio ir mazinam, kol telpa i plotį
+    var fs = 220;
+    clock.style.fontSize = fs + 'px';
+    var guard = 0;
+    while (clock.offsetWidth > vw * 0.94 && fs > 40 && guard < 40) {
+      fs = Math.floor(fs * 0.92);
+      clock.style.fontSize = fs + 'px';
+      guard++;
+    }
+    // istatom visa turini vertikaliai i centra
+    var inner = document.getElementById('inner');
+    inner.style.marginTop = (-inner.offsetHeight/2) + 'px';
+  }
 
   function showData(){
     var k = window.KDATA || {};
@@ -96,20 +80,25 @@
     document.getElementsByClassName('names')[0].textContent = names || '—';
   }
 
+  var last = "";
   function tick(){
     var d = new Date();
-    var hh = two(d.getHours());
-    var mm = two(d.getMinutes());
-    setDigit(0, hh.charAt(0));
-    setDigit(1, hh.charAt(1));
-    setDigit(2, mm.charAt(0));
-    setDigit(3, mm.charAt(1));
-    document.getElementById('date').textContent = DIENOS[d.getDay()] + ', ' + d.getDate() + ' ' + MEN[d.getMonth()];
+    var hh = two(d.getHours()), mm = two(d.getMinutes());
+    var cur = hh+mm;
+    if (cur !== last){
+      setTxt('d0', hh.charAt(0)); setTxt('d1', hh.charAt(1));
+      setTxt('d2', mm.charAt(0)); setTxt('d3', mm.charAt(1));
+      setTxt('date', DIENOS[d.getDay()] + ', ' + d.getDate() + ' ' + MEN[d.getMonth()]);
+      last = cur;
+    }
     var ms = (60 - d.getSeconds())*1000 - d.getMilliseconds() + 50;
     setTimeout(tick, ms);
   }
+
   showData();
   tick();
+  fitClock();
+  window.onresize = fitClock;
 </script>
 </body>
 </html>
