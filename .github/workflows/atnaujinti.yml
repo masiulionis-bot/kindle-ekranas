@@ -32,8 +32,15 @@ jobs:
           LAT: "54.885"
           LON: "23.80"
         run: python generate.py site
-      - name: Prideti laikrodzio puslapi
-        run: cp clock.html site/clock.html
+      - name: Laikrodzio duomenys (orai + vardadieniai)
+        env:
+          LAT: "54.885"
+          LON: "23.80"
+        run: python gen_data.py site
+      - name: Prideti laikrodzio puslapius
+        run: |
+          cp clock.html site/clock.html
+          cp laikrodis.html site/laikrodis.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
